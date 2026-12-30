@@ -7,7 +7,7 @@ const publicDir = path.resolve("public");
 const textFilePattern = /\.(html|xml|xsl|txt)$/i;
 const lightboxCssPath = "/assets/preservation-lightbox.css";
 const lightboxJsPath = "/assets/preservation-lightbox.js";
-const umamiScriptTag = '<script defer src="https://umami.padmorrison.com/script.js" data-website-id="b5af6a98-c866-4a37-9b39-3537af374045"></script>';
+const umamiScriptTag = '<script defer src="https://umami.padmorrison.com/script.js" data-website-id="24b1d4f0-4d3e-4d51-ab3d-bc935a86ac4a" data-domains="writing.padmorrison.com" data-performance="true" data-errors="true"></script>';
 const headerActionLinks = [
   '<a class="gh-head-btn gh-btn gh-outline-btn" href="https://vis.report/">vis.report</a>',
   '<a class="gh-head-btn gh-btn" href="https://padmorrison.com" rel="me">padmorrison.com</a>',
@@ -271,10 +271,12 @@ async function injectUmamiScript() {
   for (const file of htmlFiles) {
     let content = await readFile(file, "utf8");
 
-    if (content.includes("https://umami.padmorrison.com/script.js") || !content.includes("</head>")) {
+    if (!content.includes("</head>")) {
       continue;
     }
 
+    // Refresh the tracker even when a fresh export still contains the old blog ID.
+    content = content.replace(/<script[^>]*src="https:\/\/umami\.padmorrison\.com\/script\.js"[^>]*><\/script>\s*/g, "");
     content = content.replace("</head>", `${umamiScriptTag}\n</head>`);
     await writeFile(file, content);
   }
